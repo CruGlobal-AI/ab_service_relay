@@ -13,12 +13,15 @@ ARG BRANCH=master
 
 FROM ghcr.io/cruglobal-ai/service-cli:${BRANCH}
 
+WORKDIR /app
+
+# Copy only the files npm needs first, so the install layer stays cached
+# until the package files change. The source is copied after the install.
+COPY package.json package-lock.json .npmrc ./
+
+# Reproducible install from the lockfile
+RUN npm ci && npm cache clean --force
+
 COPY . /app
-
-WORKDIR /app
-
-RUN npm i -f
-
-WORKDIR /app
 
 CMD [ "node", "--inspect=0.0.0.0:9229", "app.js" ]
