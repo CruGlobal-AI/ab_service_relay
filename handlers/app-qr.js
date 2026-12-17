@@ -14,6 +14,7 @@ module.exports = {
 
    inputValidation: {
       ID: { string: { uuid: true }, required: true },
+      slug: { string: true }, // optional: older api_sails does not send it
       hostname: { string: true, required: true },
       protocol: { string: true, required: true },
       port: { string: true, required: true },
@@ -37,6 +38,7 @@ module.exports = {
          const hostname = req.param("hostname");
          const protocol = req.param("protocol");
          const port = req.param("port");
+         const slug = req.param("slug");
 
          req.log("ID=" + ID);
          req.log("Hostname=" + hostname);
@@ -47,7 +49,11 @@ module.exports = {
             url.port = port;
          }
          url.protocol = protocol;
-         url.pathname = `/mobile/app/${req.tenantID()}/${ID}`;
+         // Use the slug URL when the caller sends a slug. Older api_sails
+         // versions don't, so fall back to the old ID URL.
+         url.pathname = slug
+            ? `/${req.tenantID()}/mobile/${slug}`
+            : `/mobile/app/${req.tenantID()}/${ID}`;
 
          req.log("url:", url.toString());
 
