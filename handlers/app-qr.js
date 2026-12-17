@@ -14,6 +14,7 @@ module.exports = {
 
    inputValidation: {
       ID: { string: { uuid: true }, required: true },
+      slug: { string: true, required: true },
       hostname: { string: true, required: true },
       protocol: { string: true, required: true },
       port: { string: true, required: true },
@@ -37,6 +38,7 @@ module.exports = {
          const hostname = req.param("hostname");
          const protocol = req.param("protocol");
          const port = req.param("port");
+         const slug = req.param("slug");
 
          req.log("ID=" + ID);
          req.log("Hostname=" + hostname);
@@ -47,7 +49,7 @@ module.exports = {
             url.port = port;
          }
          url.protocol = protocol;
-         url.pathname = `/mobile/app/${req.tenantID()}/${ID}`;
+         url.pathname = `/${req.tenantID()}/mobile/${slug}`;
 
          req.log("url:", url.toString());
 
